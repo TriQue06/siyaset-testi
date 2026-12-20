@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Editörü</title>
+<style>
+  :root {
+    --bg: #f5f6f8; --panel: #fff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+    --accent: #2f6fdf; --neg: #d1453b; --pos: #1f9d55; --danger: #c0392b; --warn: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; }
+  .tabs { display: flex; gap: 4px; margin-right: auto; margin-left: 16px; }
+  .tabs button { border: 0; background: none; padding: 8px 14px; border-radius: 6px; color: var(--muted); font-weight: 600; }
+  .tabs button.on { background: #eaf1fd; color: var(--accent); }
+  .status { color: var(--muted); font-size: 12px; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--text); border-radius: 6px;
+    padding: 6px 12px; cursor: pointer; }
+  button:hover, .btn:hover { border-color: #b9c0cc; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.danger { color: var(--danger); }
+  button.icon { padding: 4px 8px; }
+  input, select, textarea { font: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: #fff; color: inherit; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #c9dafb; border-color: var(--accent); }
+  textarea { width: 100%; resize: vertical; min-height: 38px; }
+  main { display: grid; grid-template-columns: 360px 1fr; gap: 20px; padding: 20px; max-width: 1500px; margin: 0 auto; align-items: start; }
+  @media (max-width: 950px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  section h2 { font-size: 15px; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h3.group { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 16px 0 8px; }
+  h3.group:first-child { margin-top: 0; }
+  .hidden { display: none !important; }
+
+  /* eksenler */
+  .axis { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .axis.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .axis-head { display: flex; gap: 6px; align-items: center; }
+  .axis-head input { flex: 1; font-weight: 600; min-width: 0; }
+  .poles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .poles label, .axis-opts label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+  .poles .neg input { border-left: 3px solid var(--neg); }
+  .poles .pos input { border-left: 3px solid var(--pos); }
+  .axis-opts { display: grid; grid-template-columns: 1fr 90px; gap: 6px; margin-top: 6px; }
+  .axis-meta { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+  .axis-id { font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+  .warn { color: var(--warn); }
+
+  /* sorular */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+  .toolbar input[type=search] { flex: 1; min-width: 180px; }
+  .q { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: start; padding: 10px; border: 1px solid var(--line);
+    border-radius: 8px; margin-bottom: 8px; border-left: 4px solid var(--line); }
+  .q.neg { border-left-color: var(--neg); }
+  .q.pos { border-left-color: var(--pos); }
+  .q-num { color: var(--muted); font-size: 11px; padding-top: 8px; text-align: right; font-family: ui-monospace, Consolas, monospace; }
+  .q-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  .q-controls .lbl { font-size: 12px; color: var(--muted); }
+  .dir { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .dir button { border: 0; border-radius: 0; padding: 5px 10px; }
+  .dir button.on.neg { background: var(--neg); color: #fff; }
+  .dir button.on.pos { background: var(--pos); color: #fff; }
+  .weight { width: 72px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .q-actions { display: flex; flex-direction: column; gap: 4px; }
+  .empty { color: var(--muted); text-align: center; padding: 30px; }
+  .new-q { background: #f8faff; border: 1px dashed #b7c8ee; border-radius: 8px; padding: 12px; margin-bottom: 14px; }
+
+  /* partiler */
+  .party-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 13px; }
+  .chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .chip.on { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+  .chip .est { color: var(--warn); font-weight: 700; }
+  .party-head { display: grid; grid-template-columns: 56px 1fr 120px 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+  .party-head label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+  .party-head input[type=color] { padding: 2px; height: 34px; width: 100%; }
+  .logo { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; font-weight: 700; font-size: 20px; }
+  .logo img { width: 70%; height: 70%; object-fit: contain; }
+  .est-box { background: #fdf6e7; border: 1px solid #f0dcaf; color: #7a5410; border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; display: flex; gap: 8px; align-items: center; }
+  .profile { display: grid; grid-template-columns: 170px 1fr 52px; gap: 4px 10px; align-items: center; font-size: 12px; margin-bottom: 16px; }
+  .profile .name { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { position: relative; height: 10px; background: linear-gradient(90deg, #f6d5d2, #eef0f3 50%, #d2eedd); border-radius: 5px; }
+  .bar::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: #b8bec8; }
+  .bar .m { position: absolute; top: -3px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+  .profile .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .ans { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .ans button { border: 0; border-radius: 0; padding: 5px 9px; min-width: 34px; border-right: 1px solid var(--line); font-size: 12px; }
+  .ans button:last-child { border-right: 0; }
+  .ans button.on[data-v="-2"] { background: #b8382f; color: #fff; }
+  .ans button.on[data-v="-1"] { background: #e88a82; color: #fff; }
+  .ans button.on[data-v="0"] { background: #8a93a3; color: #fff; }
+  .ans button.on[data-v="1"] { background: #6cc191; color: #fff; }
+  .ans button.on[data-v="2"] { background: #1f8a4c; color: #fff; }
+  .ans button.on[data-v=""] { background: #e3e6eb; }
+  .pq { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .pq .txt { font-size: 13px; }
+  .pq .txt small { display: block; color: var(--muted); font-size: 11px; }
+  table.matrix { border-collapse: collapse; font-size: 12px; width: 100%; }
+  .matrix-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table.matrix th, table.matrix td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+  table.matrix th { font-weight: 600; color: var(--muted); }
+  table.matrix td:first-child, table.matrix th:first-child { text-align: left; }
+
+  .drop { position: fixed; inset: 0; background: rgba(47,111,223,.12); border: 3px dashed var(--accent); display: none;
+    align-items: center; justify-content: center; font-size: 20px; color: var(--accent); z-index: 10; pointer-events: none; }
+  body.dragging .drop { display: flex; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1d2330; color: #fff; padding: 8px 14px;
+    border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; }
+  dialog { border: 1px solid var(--line); border-radius: 10px; padding: 20px; width: min(760px, 92vw); }
+  dialog::backdrop { background: rgba(20,24,32,.35); }
+  code { background: #f0f2f5; padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Test Editörü</h1>
+  <nav class="tabs">
+    <button data-tab="questions" class="on">Sorular</button>
+    <button data-tab="parties">Partiler</button>
+  </nav>
+  <span class="status" id="status"></span>
+  <label class="btn">JSON Yükle<input type="file" id="file" accept=".json,application/json" hidden></label>
+  <button class="primary" id="download">JSON İndir</button>
+  <button class="danger" id="reset">Temizle</button>
+</header>
+
+<main>
+  <section>
+    <h2>Eksenler <button id="add-axis">+ Eksen</button></h2>
+    <div id="axes"></div>
+  </section>
+
+  <!-- SORULAR -->
+  <section id="tab-questions">
+    <h2><span>Sorular <span class="hint" id="q-count"></span></span> <button id="bulk-open">Toplu Soru Ekle</button></h2>
+    <div class="new-q">
+      <textarea id="new-text" placeholder="Yeni soru metni… (Ctrl+Enter ile ekle)"></textarea>
+      <div class="q-controls">
+        <select id="new-axis"></select>
+        <span class="dir" id="new-dir"><button data-sign="-1" class="neg">−</button><button data-sign="1" class="pos on">+</button></span>
+        <span class="lbl">Güç</span>
+        <input type="number" id="new-weight" class="weight" value="1" min="0" step="0.1">
+        <span class="hint" id="new-hint"></span>
+        <button class="primary" id="add-q" style="margin-left:auto">Soru Ekle</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Sorularda ara…">
+      <select id="filter-axis"></select>
+    </div>
+    <div id="questions"></div>
+  </section>
+
+  <!-- PARTİLER -->
+  <section id="tab-parties" class="hidden">
+    <h2>Partiler
+      <span>
+        <button id="toggle-matrix">Karşılaştırma tablosu</button>
+        <button id="add-party">+ Parti</button>
+      </span>
+    </h2>
+    <div class="matrix-wrap hidden" id="matrix"></div>
+    <div class="party-chips" id="party-chips"></div>
+    <div id="party-detail"></div>
+  </section>
+</main>
+
+<dialog id="bulk">
+  <h2 style="margin-top:0">Toplu Soru Ekle</h2>
+  <p class="hint">Sorular mevcut listenin sonuna eklenir. İki biçim kabul edilir:</p>
+  <ul class="hint">
+    <li>Satır satır: <code>eksen_id | ağırlık | soru metni</code> — ör. <code>ekonomi | -2 | Enerji kamulaştırılmalıdır.</code></li>
+    <li>JSON: <code>[{"axis": "ekonomi", "weight": -2, "text": "…"}]</code> ya da <code>{"questions": [...]}</code></li>
+  </ul>
+  <p class="hint">Eksen kimlikleri: <span id="bulk-axes"></span></p>
+  <textarea id="bulk-text" rows="12" placeholder="ekonomi | 1 | Soru metni…"></textarea>
+  <div id="bulk-errors" class="warn" style="font-size:12px;white-space:pre-line;margin-top:6px"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
+    <button id="bulk-cancel">Vazgeç</button>
+    <button class="primary" id="bulk-add">Ekle</button>
+  </div>
+</dialog>
+
+<div class="drop">JSON dosyasını bırakın</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'test-editoru-v2';
+const GROUPS = { ideoloji: 'Düşünce eksenleri', gundem: 'Gündem eksenleri' };
+const ANSWERS = [[-2, '−−'], [-1, '−'], [0, '0'], [1, '+'], [2, '++'], ['', '?']];
+const ANSWER_TITLES = { '-2': 'Kesinlikle katılmıyor', '-1': 'Katılmıyor', '0': 'Nötr', '1': 'Katılıyor', '2': 'Kesinlikle katılıyor', '': 'Bilinmiyor (hesaba katılmaz)' };
+
+let data = empty();
+let newSign = 1, tab = 'questions', selectedParty = null, showMatrix = false;
+
+function empty() { return { version: 2, axes: [], questions: [], parties: [] }; }
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function slugify(s, fallback = 'x') {
+  const map = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+  return s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, c => map[c]).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30) || fallback;
+}
+function uniqueId(base, taken) { let id = base, n = 2; while (taken.has(id)) id = base + '_' + n++; return id; }
+function newQuestionId() { return uniqueId('q' + Date.now().toString(36), new Set(data.questions.map(q => q.id))); }
+const axisById = id => data.axes.find(a => a.id === id);
+const partyById = id => data.parties.find(p => p.id === id);
+const num = (v, d) => { const n = Number(v); return isFinite(n) ? n : d; };
+
+/* ---------- puan hesabı (testte de aynı formül kullanılacak) ----------
+   Eksen puanı = Σ(cevap × ağırlık) / Σ(2 × |ağırlık|), yalnızca cevaplanan sorular üzerinden.
+   Sonuç −1 … +1 aralığında; hiç cevap yoksa null. */
+function axisScore(answers, axisId) {
+  let sum = 0, max = 0;
+  for (const q of data.questions) {
+    if (q.axis !== axisId) continue;
+    const a = answers[q.id];
+    if (a === undefined || a === null || a === '') continue;
+    sum += a * q.weight; max += 2 * Math.abs(q.weight);
+  }
+  return max ? sum / max : null;
+}
+const fmtScore = s => s === null ? '—' : (s > 0 ? '+' : '') + Math.round(s * 100);
+
+/* ---------- kalıcılık ---------- */
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  $('status').textContent = 'Tarayıcıya kaydedildi · ' + new Date().toLocaleTimeString('tr');
+}
+function load() { try { const s = localStorage.getItem(STORE_KEY); if (s) data = normalize(JSON.parse(s)); } catch { } }
+
+function normalize(raw) {
+  if (!raw || !Array.isArray(raw.questions)) throw new Error('Dosyada "questions" listesi yok.');
+  const ids = new Set();
+  const axes = (raw.axes || []).map(a => {
+    const id = uniqueId(String(a.id || slugify(a.name || '', 'eksen')), ids); ids.add(id);
+    return { id, name: String(a.name ?? id), negative: String(a.negative ?? ''), positive: String(a.positive ?? ''),
+      group: GROUPS[a.group] ? a.group : 'ideoloji', weight: Math.max(0, num(a.weight, 1)) };
+  });
+  const qids = new Set();
+  const questions = raw.questions.map(q => {
+    const id = uniqueId(String(q.id || 'q'), qids); qids.add(id);
+    return { id, text: String(q.text ?? q.question ?? ''), axis: String(q.axis ?? ''), weight: num(q.weight ?? q.effect, 1) };
+  });
+  questions.forEach(q => {
+    if (q.axis && !ids.has(q.axis)) { axes.push({ id: q.axis, name: q.axis, negative: '', positive: '', group: 'ideoloji', weight: 1 }); ids.add(q.axis); }
+  });
+  const pids = new Set();
+  const parties = (raw.parties || []).map(p => {
+    const id = uniqueId(String(p.id || slugify(p.name || '', 'parti')), pids); pids.add(id);
+    const answers = {};
+    Object.entries(p.answers || {}).forEach(([qid, v]) => {
+      const n = Number(v);
+      if (qids.has(qid) && v !== null && v !== '' && [-2, -1, 0, 1, 2].includes(n)) answers[qid] = n;
+    });
+    return { id, name: String(p.name ?? id), color: /^#[0-9a-f]{6}$/i.test(p.color) ? p.color : '#888888',
+      icon: String(p.icon ?? ''), estimated: !!p.estimated, answers };
+  });
+  return { version: 2, axes, questions, parties };
+}
+
+function removeQuestionAnswers(qids) {
+  const set = new Set(qids);
+  data.parties.forEach(p => Object.keys(p.answers).forEach(k => { if (set.has(k)) delete p.answers[k]; }));
+}
+
+/* ---------- eksenler ---------- */
+function renderAxes() {
+  const filter = $('filter-axis').value;
+  let html = '';
+  for (const [g, title] of Object.entries(GROUPS)) {
+    const list = data.axes.filter(a => a.group === g);
+    if (!list.length) continue;
+    html += `<h3 class="group">${title}</h3>` + list.map(a => {
+      const qs = data.questions.filter(q => q.axis === a.id);
+      const neg = qs.filter(q => q.weight < 0).length, pos = qs.filter(q => q.weight > 0).length;
+      const unbalanced = qs.length && (neg === 0 || pos === 0);
+      return `<div class="axis ${filter === a.id ? 'active' : ''}" data-id="${esc(a.id)}">
+        <div class="axis-head">
+          <input data-f="name" value="${esc(a.name)}" placeholder="Eksen adı">
+          <button class="icon" data-act="filter" title="Bu eksenin sorularını göster">☰</button>
+          <button class="icon danger" data-act="del" title="Ekseni sil">✕</button>
+        </div>
+        <div class="poles">
+          <label class="neg">Negatif uç (−)<input data-f="negative" value="${esc(a.negative)}"></label>
+          <label class="pos">Pozitif uç (+)<input data-f="positive" value="${esc(a.positive)}"></label>
+        </div>
+        <div class="axis-opts">
+          <label>Grup<select data-f="group">${Object.entries(GROUPS).map(([k, v]) => `<option value="${k}" ${k === a.group ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+          <label title="Parti eşleşmesinde bu eksenin ağırlığı">Eşleşme ağ.<input type="number" data-f="weight" value="${a.weight}" min="0" step="0.1"></label>
+        </div>
+        <div class="axis-meta">
+          <span class="${qs.length ? (unbalanced ? 'warn' : '') : 'warn'}">${qs.length ? `${qs.length} soru · ${neg}− / ${pos}+${unbalanced ? ' · tek yönlü' : ''}` : 'soru yok'}</span>
+          <span class="axis-id">${esc(a.id)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  $('axes').innerHTML = html || '<div class="empty">Henüz eksen yok.</div>';
+}
+
+$('axes').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f || f === 'group') return;
+  const a = axisById(e.target.closest('.axis').dataset.id);
+  if (f === 'weight') a.weight = Math.max(0, num(e.target.value, a.weight)); else a[f] = e.target.value;
+  save(); renderSelects(); renderTab(false);
+});
+$('axes').addEventListener('change', e => {
+  if (e.target.dataset.f !== 'group') return;
+  axisById(e.target.closest('.axis').dataset.id).group = e.target.value; save(); renderAll();
+});
+$('axes').addEventListener('click', e => {
+  const act = e.target.dataset.act; if (!act) return;
+  const id = e.target.closest('.axis').dataset.id;
+  if (act === 'filter') { $('filter-axis').value = $('filter-axis').value === id ? '' : id; renderAll(); }
+  if (act === 'del') {
+    const a = axisById(id), qs = data.questions.filter(q => q.axis === id);
+    if (!confirm(`"${a.name}" ekseni silinsin mi?` + (qs.length ? `\nBu eksene ait ${qs.length} soru ve partilerin bu sorulara verdiği cevaplar da silinecek.` : ''))) return;
+    removeQuestionAnswers(qs.map(q => q.id));
+    data.axes = data.axes.filter(x => x.id !== id);
+    data.questions = data.questions.filter(q => q.axis !== id);
+    if ($('filter-axis').value === id) $('filter-axis').value = '';
+    save(); renderAll(); toast('Eksen silindi');
+  }
+});
+$('add-axis').onclick = () => {
+  const name = prompt('Yeni eksenin adı:'); if (!name || !name.trim()) return;
+  const id = uniqueId(slugify(name, 'eksen'), new Set(data.axes.map(a => a.id)));
+  const parts = name.split('/').map(s => s.trim());
+  data.axes.push({ id, name: name.trim(), negative: parts.length > 1 ? parts[0] : '', positive: parts.length > 1 ? parts[1] : '', group: 'ideoloji', weight: 1 });
+  save(); renderAll(); $('new-axis').value = id;
+};
+
+/* ---------- ortak seçiciler ---------- */
+function axisOptions(sel) {
+  return Object.entries(GROUPS).map(([g, t]) => {
+    const list = data.axes.filter(a => a.group === g);
+    return list.length ? `<optgroup label="${t}">${list.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
+}
+function renderSelects() {
+  const na = $('new-axis'), fa = $('filter-axis'), nv = na.value, fv = fa.value;
+  na.innerHTML = axisOptions(nv) || '<option value="">Önce eksen ekleyin</option>';
+  fa.innerHTML = '<option value="">Tüm eksenler</option>' + axisOptions(fv);
+  if (!axisById(fv)) fa.value = '';
+  updateNewHint();
+}
+function poleLabel(axisId, sign) {
+  const a = axisById(axisId); if (!a) return '';
+  const p = sign < 0 ? a.negative : a.positive;
+  return p ? `"Katılıyorum" → ${p}` : (sign < 0 ? 'negatif yön' : 'pozitif yön');
+}
+function filteredQuestions() {
+  const term = $('search').value.toLocaleLowerCase('tr'), filter = $('filter-axis').value;
+  return data.questions.map((q, i) => ({ q, i })).filter(({ q }) =>
+    (!filter || q.axis === filter) && (!term || q.text.toLocaleLowerCase('tr').includes(term) || q.id === term));
+}
+
+/* ---------- sorular ---------- */
+function renderQuestions() {
+  const list = filteredQuestions();
+  $('q-count').textContent = `${list.length} / ${data.questions.length}`;
+  $('questions').innerHTML = list.length ? list.map(({ q }) => {
+    const sign = q.weight < 0 ? -1 : 1;
+    return `<div class="q ${sign < 0 ? 'neg' : 'pos'}" data-id="${esc(q.id)}">
+      <div class="q-num" title="Soru kimliği">${esc(q.id)}</div>
+      <div>
+        <textarea data-f="text" rows="1">${esc(q.text)}</textarea>
+        <div class="q-controls">
+          <select data-f="axis">${axisById(q.axis) ? '' : `<option selected>${esc(q.axis)} (yok)</option>`}${axisOptions(q.axis)}</select>
+          <span class="dir"><button data-sign="-1" class="neg ${sign < 0 ? 'on' : ''}">−</button><button data-sign="1" class="pos ${sign > 0 ? 'on' : ''}">+</button></span>
+          <span class="lbl">Güç</span>
+          <input type="number" data-f="weight" class="weight" value="${Math.abs(q.weight)}" min="0" step="0.1">
+          <span class="hint">${esc(poleLabel(q.axis, sign))}</span>
+        </div>
+      </div>
+      <div class="q-actions">
+        <button class="icon" data-act="up" title="Yukarı">↑</button>
+        <button class="icon" data-act="down" title="Aşağı">↓</button>
+        <button class="icon" data-act="dup" title="Kopyala">⧉</button>
+        <button class="icon danger" data-act="del" title="Sil">✕</button>
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">Soru bulunamadı.</div>';
+  document.querySelectorAll('#questions textarea').forEach(autosize);
+}
+function autosize(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 2 + 'px'; }
+const qOf = el => data.questions.find(q => q.id === el.closest('[data-id]').dataset.id);
+
+$('questions').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const q = qOf(e.target);
+  if (f === 'text') { q.text = e.target.value; autosize(e.target); }
+  if (f === 'weight') { const v = Math.abs(parseFloat(e.target.value)); if (isFinite(v)) q.weight = (q.weight < 0 ? -1 : 1) * v; }
+  save();
+});
+$('questions').addEventListener('change', e => {
+  if (e.target.dataset.f === 'axis') { qOf(e.target).axis = e.target.value; save(); renderAll(); }
+  if (e.target.dataset.f === 'weight') renderAxes();
+});
+$('questions').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const q = qOf(btn), idx = data.questions.indexOf(q);
+  if (btn.dataset.sign) {
+    // Partilerin cevabı soruya verildiği için yön değişince puanları kendiliğinden ters döner.
+    q.weight = Number(btn.dataset.sign) * (Math.abs(q.weight) || 1);
+  }
+  else if (btn.dataset.act === 'del') {
+    const n = data.parties.filter(p => p.answers[q.id] !== undefined).length;
+    if (!confirm('Soru silinsin mi?' + (n ? ` (${n} partinin bu soruya cevabı da silinecek)` : '') + '\n\n' + q.text)) return;
+    removeQuestionAnswers([q.id]); data.questions.splice(idx, 1);
+  }
+  else if (btn.dataset.act === 'dup') { data.questions.splice(idx + 1, 0, { ...q, id: newQuestionId() }); }
+  else if (btn.dataset.act === 'up' && idx > 0) { [data.questions[idx - 1], data.questions[idx]] = [data.questions[idx], data.questions[idx - 1]]; }
+  else if (btn.dataset.act === 'down' && idx < data.questions.length - 1) { [data.questions[idx + 1], data.questions[idx]] = [data.questions[idx], data.questions[idx + 1]]; }
+  else return;
+  save(); renderAll();
+});
+
+function updateNewHint() {
+  $('new-hint').textContent = poleLabel($('new-axis').value, newSign);
+  $('new-dir').querySelectorAll('button').forEach(b => b.classList.toggle('on', Number(b.dataset.sign) === newSign));
+}
+$('new-dir').addEventListener('click', e => { if (e.target.dataset.sign) { newSign = Number(e.target.dataset.sign); updateNewHint(); } });
+$('new-axis').addEventListener('change', updateNewHint);
+$('new-text').addEventListener('input', e => autosize(e.target));
+$('new-text').addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) addQuestion(); });
+$('add-q').onclick = addQuestion;
+function addQuestion() {
+  const text = $('new-text').value.trim(), axis = $('new-axis').value;
+  const w = Math.abs(parseFloat($('new-weight').value));
+  if (!axis) return toast('Önce bir eksen ekleyin');
+  if (!text) return toast('Soru metni boş');
+  if (!isFinite(w) || w === 0) return toast('Güç 0\'dan büyük olmalı');
+  data.questions.push({ id: newQuestionId(), text, axis, weight: newSign * w });
+  $('new-text').value = ''; autosize($('new-text'));
+  save(); renderAll(); toast('Soru eklendi'); $('new-text').focus();
+}
+
+/* ---------- toplu soru ekleme ---------- */
+function parseBulk(text) {
+  const items = [], errors = [];
+  const t = text.trim();
+  if (!t) return { items, errors: ['Metin boş.'] };
+  if (t.startsWith('[') || t.startsWith('{')) {
+    let raw;
+    try { raw = JSON.parse(t); } catch (e) { return { items, errors: ['JSON okunamadı: ' + e.message] }; }
+    const list = Array.isArray(raw) ? raw : raw.questions;
+    if (!Array.isArray(list)) return { items, errors: ['JSON\'da soru listesi bulunamadı.'] };
+    list.forEach((q, i) => items.push({ n: i + 1, axis: q.axis, weight: q.weight ?? q.effect, text: q.text ?? q.question }));
+  } else {
+    t.split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      const parts = line.split('|');
+      if (parts.length < 3) { errors.push(`Satır ${i + 1}: "eksen | ağırlık | metin" biçiminde değil`); return; }
+      items.push({ n: i + 1, axis: parts[0].trim(), weight: parts[1].trim().replace(',', '.').replace('−', '-'), text: parts.slice(2).join('|').trim() });
+    });
+  }
+  const ok = [];
+  items.forEach(q => {
+    const w = Number(q.weight);
+    if (!axisById(String(q.axis ?? '').trim())) errors.push(`${q.n}: bilinmeyen eksen "${q.axis}"`);
+    else if (!isFinite(w) || w === 0) errors.push(`${q.n}: ağırlık sıfırdan farklı bir sayı olmalı ("${q.weight}")`);
+    else if (!String(q.text ?? '').trim()) errors.push(`${q.n}: soru metni boş`);
+    else ok.push({ axis: String(q.axis).trim(), weight: w, text: String(q.text).trim() });
+  });
+  return { items: ok, errors };
+}
+$('bulk-open').onclick = () => {
+  $('bulk-axes').innerHTML = data.axes.map(a => `<code>${esc(a.id)}</code>`).join(' ') || 'önce eksen ekleyin';
+  $('bulk-errors').textContent = '';
+  $('bulk').showModal();
+};
+$('bulk-cancel').onclick = () => $('bulk').close();
+$('bulk-add').onclick = () => {
+  const { items, errors } = parseBulk($('bulk-text').value);
+  if (errors.length) { $('bulk-errors').textContent = 'Hiçbir soru eklenmedi, önce şunları düzeltin:\n' + errors.join('\n'); return; }
+  items.forEach(q => data.questions.push({ id: newQuestionId(), ...q }));
+  $('bulk-text').value = ''; $('bulk').close();
+  save(); renderAll(); toast(`${items.length} soru eklendi`);
+};
+
+/* ---------- partiler ---------- */
+function logoHTML(p) {
+  const initial = esc((p.name || '?').charAt(0));
+  return `<div class="logo" style="background:${esc(p.color)}">${p.icon
+    ? `<img src="${esc(p.icon)}" alt="" onerror="this.replaceWith(document.createTextNode('${initial}'))">` : initial}</div>`;
+}
+
+function renderParties() {
+  if (selectedParty && !partyById(selectedParty)) selectedParty = null;
+  if (!selectedParty && data.parties.length) selectedParty = data.parties[0].id;
+
+  $('party-chips').innerHTML = data.parties.map(p => {
+    const n = Object.keys(p.answers).length;
+    return `<span class="chip ${p.id === selectedParty ? 'on' : ''}" data-pid="${esc(p.id)}" title="${n}/${data.questions.length} soru cevaplı">
+      <span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}${p.estimated ? ' <span class="est" title="Cevaplar tahmini">*</span>' : ''}</span>`;
+  }).join('') || '<div class="hint">Henüz parti yok.</div>';
+
+  $('matrix').classList.toggle('hidden', !showMatrix);
+  if (showMatrix) renderMatrix();
+
+  const p = partyById(selectedParty);
+  if (!p) { $('party-detail').innerHTML = ''; return; }
+  const answered = Object.keys(p.answers).length;
+  const list = filteredQuestions();
+
+  $('party-detail').innerHTML = `
+    <div class="party-head">
+      ${logoHTML(p)}
+      <label>Parti adı<input data-pf="name" value="${esc(p.name)}"></label>
+      <label>Renk<input type="color" data-pf="color" value="${esc(p.color)}"></label>
+      <label>Logo yolu<input data-pf="icon" value="${esc(p.icon)}" placeholder="party_icons/…svg"></label>
+      <button class="danger" data-pact="del">Partiyi sil</button>
+    </div>
+    ${p.estimated ? `<div class="est-box"><span>⚠ Bu partinin cevapları eski eksen puanlarından <b>otomatik tahmin edildi</b>, tek tek doğrulanmalı.</span>
+      <button data-pact="verify" style="margin-left:auto">Doğrulandı olarak işaretle</button></div>` : ''}
+    <div class="hint" style="margin-bottom:8px">${answered} / ${data.questions.length} soru cevaplı · eksen profili (−100 … +100):</div>
+    <div class="profile">${data.axes.map(a => {
+      const s = axisScore(p.answers, a.id);
+      return `<span class="name" title="${esc(a.negative)} ↔ ${esc(a.positive)}">${esc(a.name)}</span>
+        <div class="bar" title="${esc(a.negative)} ↔ ${esc(a.positive)}">${s === null ? '' : `<span class="m" style="left:${(s + 1) * 50}%"></span>`}</div>
+        <span class="val">${fmtScore(s)}</span>`;
+    }).join('')}</div>
+    <div class="toolbar">
+      <span class="hint">Soruları üstteki aramayla ve eksen filtresiyle süzebilirsiniz.</span>
+      <label class="hint" style="margin-left:auto"><input type="checkbox" id="only-empty" ${onlyEmpty ? 'checked' : ''}> Yalnızca cevapsızlar</label>
+    </div>
+    <div>${list.filter(({ q }) => !onlyEmpty || p.answers[q.id] === undefined).map(({ q }) => {
+      const cur = p.answers[q.id] ?? '';
+      const a = axisById(q.axis);
+      return `<div class="pq" data-id="${esc(q.id)}">
+        <span class="q-num">${esc(q.id)}</span>
+        <div class="txt">${esc(q.text)}<small>${esc(a ? a.name : q.axis)} · ${esc(poleLabel(q.axis, q.weight < 0 ? -1 : 1))}${Math.abs(q.weight) !== 1 ? ' · güç ' + Math.abs(q.weight) : ''}</small></div>
+        <span class="ans">${ANSWERS.map(([v, l]) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" title="${ANSWER_TITLES[v]}">${l}</button>`).join('')}</span>
+      </div>`;
+    }).join('') || '<div class="empty">Soru yok.</div>'}</div>`;
+}
+let onlyEmpty = false;
+
+function renderMatrix() {
+  if (!data.parties.length) { $('matrix').innerHTML = ''; return; }
+  $('matrix').innerHTML = `<table class="matrix"><tr><th>Parti</th>${data.axes.map(a => `<th title="${esc(a.negative)} ↔ ${esc(a.positive)}">${esc(a.name)}</th>`).join('')}</tr>
+    ${data.parties.map(p => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${esc(p.color)}"></span> ${esc(p.name)}${p.estimated ? ' *' : ''}</td>
+      ${data.axes.map(a => {
+        const s = axisScore(p.answers, a.id);
+        const bg = s === null ? '' : s > 0 ? `rgba(31,157,85,${Math.abs(s) * .55})` : `rgba(209,69,59,${Math.abs(s) * .55})`;
+        return `<td style="background:${bg}">${fmtScore(s)}</td>`;
+      }).join('')}</tr>`).join('')}</table>
+    <div class="hint" style="margin-top:6px">* cevapları tahmini olan partiler. Değerler −100 (negatif uç) … +100 (pozitif uç).</div>`;
+}
+
+$('party-chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  selectedParty = c.dataset.pid; renderParties();
+});
+$('party-detail').addEventListener('input', e => {
+  const f = e.target.dataset.pf; if (!f) return;
+  const p = partyById(selectedParty); p[f] = e.target.value; save();
+  if (f !== 'name') { const head = e.target.closest('.party-head'); head.querySelector('.logo').outerHTML = logoHTML(p); }
+  const chip = document.querySelector(`.chip[data-pid="${CSS.escape(p.id)}"]`);
+  if (chip) { chip.querySelector('.dot').style.background = p.color; if (f === 'name') chip.lastChild.textContent = p.name; }
+});
+$('party-detail').addEventListener('change', e => {
+  if (e.target.id === 'only-empty') { onlyEmpty = e.target.checked; renderParties(); }
+  else if (e.target.dataset.pf === 'name') renderParties();
+});
+$('party-detail').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const p = partyById(selectedParty);
+  if (btn.dataset.pact === 'del') {
+    if (!confirm(`"${p.name}" ve tüm cevapları silinsin mi?`)) return;
+    data.parties = data.parties.filter(x => x !== p); selectedParty = null;
+  } else if (btn.dataset.pact === 'verify') {
+    if (!confirm('Bu partinin tüm cevaplarını kontrol ettiniz mi? Tahmin uyarısı kaldırılacak.')) return;
+    p.estimated = false;
+  } else if (btn.dataset.v !== undefined) {
+    const qid = btn.closest('.pq').dataset.id;
+    if (btn.dataset.v === '') delete p.answers[qid]; else p.answers[qid] = Number(btn.dataset.v);
+  } else return;
+  const y = scrollY; save(); renderParties(); scrollTo(0, y);
+});
+$('add-party').onclick = () => {
+  const name = prompt('Parti adı:'); if (!name || !name.trim()) return;
+  const id = uniqueId(slugify(name, 'parti'), new Set(data.parties.map(p => p.id)));
+  data.parties.push({ id, name: name.trim(), color: '#888888', icon: '', estimated: false, answers: {} });
+  selectedParty = id; save(); renderParties();
+};
+$('toggle-matrix').onclick = () => { showMatrix = !showMatrix; renderParties(); };
+
+/* ---------- sekmeler ---------- */
+document.querySelector('.tabs').addEventListener('click', e => {
+  const t = e.target.dataset.tab; if (!t) return;
+  tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('tab-questions').classList.toggle('hidden', t !== 'questions');
+  $('tab-parties').classList.toggle('hidden', t !== 'parties');
+  // arama ve filtre iki sekmede de kullanılsın diye araç çubuğunu taşı
+  const bar = $('search').parentElement;
+  (t === 'questions' ? $('questions') : $('party-chips')).before(bar);
+  renderTab();
+});
+function renderTab() { if (tab === 'questions') renderQuestions(); else renderParties(); }
+
+$('search').addEventListener('input', renderTab);
+$('filter-axis').addEventListener('change', () => {
+  if ($('filter-axis').value) $('new-axis').value = $('filter-axis').value;
+  renderAll();
+});
+
+/* ---------- içe / dışa aktarma ---------- */
+function importText(text, name) {
+  try {
+    const parsed = normalize(JSON.parse(text));
+    if ((data.axes.length || data.questions.length) &&
+        !confirm(`"${name}" yüklensin mi? Mevcut veriler (${data.axes.length} eksen, ${data.questions.length} soru, ${data.parties.length} parti) değiştirilecek.`)) return;
+    data = parsed; selectedParty = null; $('filter-axis').value = ''; save(); renderAll();
+    toast(`${data.axes.length} eksen, ${data.questions.length} soru, ${data.parties.length} parti yüklendi`);
+  } catch (err) { alert('JSON okunamadı: ' + err.message); }
+}
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => importText(t, f.name)); e.target.value = '';
+});
+let dragDepth = 0;
+addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; document.body.classList.add('dragging'); });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove('dragging'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
+  const f = e.dataTransfer.files[0]; if (f) f.text().then(t => importText(t, f.name));
+});
+$('download').onclick = () => {
+  const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'test.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('reset').onclick = () => {
+  if (!confirm('Tüm eksenler, sorular ve partiler silinsin mi? (Önce JSON indirmeniz önerilir.)')) return;
+  data = empty(); selectedParty = null; save(); renderAll();
+};
+
+function renderAll() { renderSelects(); renderAxes(); renderTab(); }
+
+load();
+renderAll();
+// Proje klasöründen bir sunucuyla açıldıysa ve kayıt yoksa test.json'u otomatik yükle
+if (!localStorage.getItem(STORE_KEY) && location.protocol.startsWith('http')) {
+  fetch('test.json').then(r => r.ok ? r.json() : null).then(j => { if (j) { data = normalize(j); save(); renderAll(); } }).catch(() => { });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+{
+  "version": 2,
+  "axes": [
+    {
+      "id": "ekonomi",
+      "name": "Ekonomi",
+      "negative": "Devletçi / Sosyal devlet",
+      "positive": "Serbest piyasa",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "din_devlet",
+      "name": "Din ve Devlet",
+      "negative": "Laik",
+      "positive": "Dini referanslı",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "degerler",
+      "name": "Toplumsal Değerler",
+      "negative": "Özgürlükçü / İlerici",
+      "positive": "Gelenekçi",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "otorite",
+      "name": "Hukuk ve Otorite",
+      "negative": "Hukuk devleti / Bireysel haklar",
+      "positive": "Güçlü devlet / Güvenlik",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "kimlik",
+      "name": "Milli Kimlik",
+      "negative": "Çoğulcu",
+      "positive": "Türk milliyetçisi",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "dis_politika",
+      "name": "Dış Politika",
+      "negative": "Batı / AB / NATO",
+      "positive": "Avrasya / Bağımsız",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "yonetim",
+      "name": "Yönetim Yapısı",
+      "negative": "Merkezi / Üniter",
+      "positive": "Yerel yetki / Federal",
+      "group": "ideoloji",
+      "weight": 1
+    },
+    {
+      "id": "iktidar",
+      "name": "İktidara Bakış",
+      "negative": "Muhalif",
+      "positive": "İktidar destekçisi",
+      "group": "gundem",
+      "weight": 1.5
+    },
+    {
+      "id": "kurt",
+      "name": "Kürt Meselesi",
+      "negative": "Güvenlik odaklı",
+      "positive": "Siyasi çözüm / Kültürel haklar",
+      "group": "gundem",
+      "weight": 1.5
+    },
+    {
+      "id": "goc",
+      "name": "Göç ve Sığınmacılar",
+      "negative": "Kabul edici",
+      "positive": "Geri göndermeci",
+      "group": "gundem",
+      "weight": 1
+    },
+    {
+      "id": "sistem",
+      "name": "Hükümet Sistemi",
+      "negative": "Parlamenter sistem",
+      "positive": "Cumhurbaşkanlığı sistemi",
+      "group": "gundem",
+      "weight": 1
+    },
+    {
+      "id": "kemalizm",
+      "name": "Cumhuriyet Mirası",
+      "negative": "Kemalizme mesafeli",
+      "positive": "Kemalist",
+      "group": "gundem",
+      "weight": 1
+    },
+    {
+      "id": "islam",
+      "name": "İslam Dünyası",
+      "negative": "Seküler dış politika",
+      "positive": "İslam dünyası öncelikli",
+      "group": "gundem",
+      "weight": 1
+    },
+    {
+      "id": "kibris",
+      "name": "Kıbrıs",
+      "negative": "Milli / Tavizsiz",
+      "positive": "Müzakereci",
+      "group": "gundem",
+      "weight": 1
+    }
+  ],
+  "questions": [],
+  "parties": [
+    {
+      "id": "ak_parti",
+      "name": "AK Parti",
+      "color": "#F9A01B",
+      "icon": "party_icons/ak_parti_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "mhp",
+      "name": "MHP",
+      "color": "#9E2E5D",
+      "icon": "party_icons/mhp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "buyuk_birlik",
+      "name": "Büyük Birlik",
+      "color": "#EB6F46",
+      "icon": "party_icons/buyuk_birlik_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "huda_par",
+      "name": "Hüda Par",
+      "color": "#9DBA47",
+      "icon": "party_icons/huda_par_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "chp",
+      "name": "CHP",
+      "color": "#DE1F2F",
+      "icon": "party_icons/chp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "iyi_parti",
+      "name": "İYİ Parti",
+      "color": "#31ABE8",
+      "icon": "party_icons/iyi_parti_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "zafer_partisi",
+      "name": "Zafer Partisi",
+      "color": "#F53D6B",
+      "icon": "party_icons/zafer_partisi_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "btp",
+      "name": "BTP",
+      "color": "#A33329",
+      "icon": "party_icons/btp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "dem_parti",
+      "name": "DEM Parti",
+      "color": "#B233CC",
+      "icon": "party_icons/dem_parti_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "tip",
+      "name": "TİP",
+      "color": "#F53DC7",
+      "icon": "party_icons/tip_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "yeniden_refah",
+      "name": "Yeniden Refah",
+      "color": "#38AB55",
+      "icon": "party_icons/yeniden_refah_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "saadet",
+      "name": "Saadet",
+      "color": "#BF6141",
+      "icon": "party_icons/saadet_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "a_parti",
+      "name": "A Parti",
+      "color": "#3453B3",
+      "icon": "party_icons/a_parti_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "deva_partisi",
+      "name": "DEVA Partisi",
+      "color": "#198CB3",
+      "icon": "party_icons/deva_partisi_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "gelecek_partisi",
+      "name": "Gelecek Partisi",
+      "color": "#0F8A57",
+      "icon": "party_icons/gelecek_partisi_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "ldp",
+      "name": "LDP",
+      "color": "#5A47BA",
+      "icon": "party_icons/ldp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "dp",
+      "name": "DP",
+      "color": "#9A58DB",
+      "icon": "party_icons/dp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "ap",
+      "name": "AP",
+      "color": "#6838AB",
+      "icon": "party_icons/ap_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "tkp",
+      "name": "TKP",
+      "color": "#6B2913",
+      "icon": "party_icons/tkp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "sol_parti",
+      "name": "SOL Parti",
+      "color": "#4E8DCC",
+      "icon": "party_icons/sol_parti_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "anap",
+      "name": "ANAP",
+      "color": "#EDBD2B",
+      "icon": "party_icons/anap_icon.svg",
+      "estimated": false,
+      "answers": {}
+    },
+    {
+      "id": "dsp",
+      "name": "DSP",
+      "color": "#27D9D9",
+      "icon": "party_icons/dsp_icon.svg",
+      "estimated": false,
+      "answers": {}
+    }
+  ]
+}
